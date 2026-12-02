@@ -1,9 +1,22 @@
 import { useState } from 'react';
-import { Calendar, Lock, ShieldAlert } from 'lucide-react';
-import { HeroVault3D } from '../components/HeroVault3D';
-import { daysUntil, formatJalaliDate, formatNum, getUrgency } from '../lib/jalali';
+import { ArrowLeft, ArrowRight, Calendar, Lock, ShieldCheck } from 'lucide-react';
 import { URGENCY_LABELS } from '../lib/i18n';
+import { daysUntil, formatJalaliDate, formatNum, getUrgency } from '../lib/jalali';
 import { useVaultStore } from '../store/useVaultStore';
+import './landing.css';
+
+const timeline = [
+  { days: -2, fa: 'بیمه‌نامه نمونه', en: 'Sample insurance policy' },
+  { days: 5, fa: 'معاینه فنی نمونه', en: 'Sample vehicle inspection' },
+  { days: 18, fa: 'گارانتی نمونه', en: 'Sample warranty' },
+  { days: 65, fa: 'قرارداد نمونه', en: 'Sample contract' },
+] as const;
+
+function dateInDays(days: number): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
 
 interface Props {
   onOpenApp: (tab?: string) => void;
@@ -11,96 +24,100 @@ interface Props {
 
 export function LandingPage({ onOpenApp }: Props) {
   const { lang, documents, loadDemoData } = useVaultStore();
-  const [sampleDate, setSampleDate] = useState(() => {
-    const d = new Date();
-    d.setUTCDate(d.getUTCDate() + 12);
-    return d.toISOString().slice(0, 10);
-  });
-
-  const left = daysUntil(sampleDate);
-  const urgency = getUrgency(left, 30);
+  const [sampleDate, setSampleDate] = useState(() => dateInDays(18));
+  const [reminderDays, setReminderDays] = useState(30);
+  const fa = lang === 'fa';
+  const Arrow = fa ? ArrowLeft : ArrowRight;
+  const remaining = sampleDate ? daysUntil(sampleDate) : null;
+  const urgency = remaining === null ? null : getUrgency(remaining, reminderDays);
+  const degrees = remaining === null ? 0 : Math.max(0, Math.min(remaining / reminderDays, 1)) * 360;
 
   return (
-    <main className="mb-wrap" style={{ paddingBottom: 56 }}>
-      <section style={{ padding: '42px 0 32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 30, alignItems: 'center' }}>
+    <main className="mb-archive mb-wrap">
+      <section className="mb-archive-top" aria-labelledby="archive-title">
+        <div className="mb-archive-copy">
+          <p className="mb-archive-kicker">{fa ? 'بایگانی شخصی اسناد' : 'The personal document archive'}</p>
+          <h1 id="archive-title">{fa ? 'سررسیدها، قبل از آنکه غافلگیرتان کنند.' : 'See the deadline before it becomes urgent.'}</h1>
+          <p>{fa
+            ? 'تاریخ انقضای بیمه‌نامه، گذرنامه، گارانتی و قرارداد را یک‌جا ببینید. یادآورها را به تقویم خود ببرید و از بایگانی نسخه پشتیبان بگیرید.'
+            : 'Keep insurance, IDs, warranties and contracts together. Review approaching expiries, export reminders to your calendar and back up your archive.'}</p>
+          <div className="mb-archive-links">
+            <button className="btn primary" type="button" onClick={() => onOpenApp('dashboard')}>
+              {fa ? 'باز کردن بایگانی' : 'Open the archive'} <Arrow aria-hidden="true" size={18} />
+            </button>
+            <a href="#deadline-preview">{fa ? 'دیدن نمونهٔ سررسید' : 'Explore the expiry dial'}</a>
+          </div>
+        </div>
+        <section className="mb-expiry" id="deadline-preview" aria-labelledby="expiry-title">
+          <div className="mb-expiry-heading">
+            <h2 id="expiry-title">{fa ? 'صفحهٔ سررسید' : 'Expiry dial'}</h2>
+            <p>{fa ? 'نمونه با همان تقویم و موتور اولویت‌بندی بایگانی' : 'A sample using the archive’s calendar and urgency rules'}</p>
+          </div>
+          <div className="mb-expiry-instrument" data-urgency={urgency ?? 'unset'}>
+            <svg viewBox="0 0 260 260" aria-hidden="true">
+              <circle className="mb-dial-ticks" cx="130" cy="130" r="113" pathLength="120" />
+              <circle className="mb-dial-track" cx="130" cy="130" r="94" />
+              <circle className="mb-dial-progress" cx="130" cy="130" r="94" pathLength="360"
+                strokeDasharray={degrees + ' 360'} transform="rotate(-90 130 130)" />
+              <circle className="mb-dial-inner" cx="130" cy="130" r="74" />
+            </svg>
+            <output className="mb-expiry-reading" id="expiry-reading" aria-live="polite">
+              {urgency === null || remaining === null
+                ? <span>{fa ? 'تاریخ را وارد کنید' : 'Choose a date'}</span>
+                : <>
+                  <strong>{formatNum(Math.abs(remaining), lang)}</strong>
+                  <span>{remaining < 0 ? (fa ? 'روز از انقضا' : 'days overdue') : (fa ? 'روز تا سررسید' : 'days remaining')}</span>
+                  <b>{URGENCY_LABELS[urgency][lang]}</b>
+                </>}
+            </output>
+          </div>
+          <div className="mb-expiry-controls">
+            <label>{fa ? 'تاریخ میلادی سررسید' : 'Gregorian expiry date'}
+              <input className="input" type="date" dir="ltr" value={sampleDate} onChange={event => setSampleDate(event.target.value)} />
+            </label>
+            <label>{fa ? 'بازهٔ یادآوری' : 'Reminder window'}
+              <select className="select" value={reminderDays} onChange={event => setReminderDays(Number(event.target.value))}>
+                {[7, 30, 90].map(days => <option key={days} value={days}>{formatNum(days, lang)} {fa ? 'روز' : 'days'}</option>)}
+              </select>
+            </label>
+          </div>
+          <p className="mb-expiry-date">
+            <span>{fa ? 'تاریخ شمسی' : 'Jalali date'}</span>
+            <strong>{sampleDate ? formatJalaliDate(sampleDate, lang, true) : '—'}</strong>
+          </p>
+        </section>
+      </section>
+
+      <section className="mb-archive-scenarios" aria-labelledby="archive-scenarios-title">
         <div>
-          <span className="badge safe" style={{ marginBottom: 14 }}>
-            {lang === 'fa' ? 'گاوصندوق آفلاین · تقویم شمسی · رمزنگاری AES-GCM' : 'Offline Vault · Jalali Calendar · AES-GCM Encrypted Backups'}
-          </span>
-          <h1 style={{ fontSize: 'clamp(28px, 4.2vw, 44px)', lineHeight: 1.2, margin: '0 0 14px', fontWeight: 900 }}>
-            {lang === 'fa'
-              ? 'هیچ بیمه‌نامه، گارانتی، گذرنامه و قراردادی دیگر بی‌خبر منقضی نمی‌شود'
-              : 'Never miss an insurance renewal, vehicle inspection, warranty, or contract deadline again'}
-          </h1>
-          <p style={{ color: 'var(--muted)', fontSize: 16, margin: '0 0 22px', maxWidth: '54ch' }}>
-            {lang === 'fa'
-              ? 'مدارک‌بان یک صندوقچه کاملاً آفلاین برای نگهداری شماره اسناد، تاریخ شمسی سررسیدها، هشدارهای ۷/۳۰/۹۰ روزه، خروجی تقویم .ics و فایل پشتیبان رمزنگاری‌شده با Web Crypto است.'
-              : 'MadarekBan keeps your vehicle policies, IDs, warranties, and contracts locally in IndexedDB with Jalali expiry tracking, RFC 5545 .ics exports, and PBKDF2 + AES-GCM encrypted backups.'}
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            <button className="btn primary" onClick={() => onOpenApp('dashboard')}>
-              {lang === 'fa' ? 'ورود به گاوصندوق' : 'Open Vault'}
-            </button>
-            <button
-              className="btn amber"
-              onClick={() => {
-                if (!documents.length) loadDemoData();
-                onOpenApp('dashboard');
-              }}
-            >
-              {lang === 'fa' ? 'مشاهده با مدارک نمونه' : 'Explore Demo Vault'}
-            </button>
-            <a className="btn" href="https://github.com/mrzroot/madarekban" target="_blank" rel="noreferrer">GitHub ↗</a>
-          </div>
+          <h2 id="archive-scenarios-title">{fa ? 'چه چیزی زودتر سررسید می‌شود؟' : 'Which document needs attention first?'}</h2>
+          <p>{fa ? 'یک سند فرضی را انتخاب کنید و تأثیر تاریخ و مهلت یادآوری را روی اولویت آن ببینید.' : 'Choose a sample document and see how expiry and reminder window determine its priority.'}</p>
         </div>
-
-        <HeroVault3D />
+        <ul>
+          {timeline.map(item => {
+            const date = dateInDays(item.days);
+            const itemUrgency = getUrgency(item.days, reminderDays);
+            return <li key={item.days}>
+              <button type="button" className="mb-file" aria-controls="expiry-reading" aria-pressed={sampleDate === date} onClick={() => setSampleDate(date)}>
+                <span>{item[lang]} <time dateTime={date}>{formatJalaliDate(date, lang, true)}</time></span>
+                <span className={'badge ' + itemUrgency}>{URGENCY_LABELS[itemUrgency][lang]}</span>
+              </button>
+            </li>;
+          })}
+        </ul>
       </section>
 
-      {/* Interactive Expiration Horizon Calculator */}
-      <section className="card" style={{ marginBottom: 30 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-          <strong>{lang === 'fa' ? 'شبیه‌ساز زنده افق انقضا و تبدیل شمسی' : 'Interactive Jalali Expiry Horizon'}</strong>
-          <span className={`badge ${urgency}`}>{URGENCY_LABELS[urgency][lang]}</span>
+      <section className="mb-archive-method" aria-labelledby="archive-method-title">
+        <h2 id="archive-method-title">{fa ? 'از ثبت سند تا یادآوری' : 'From document to reminder'}</h2>
+        <article><ShieldCheck size={25} aria-hidden="true" /><div><h3>{fa ? 'ثبت محلی' : 'Local records'}</h3><p>{fa ? 'شماره و سررسید سند در مرورگر ذخیره می‌شود. فضای ذخیره‌سازی مرورگر رمزنگاری‌شده نیست.' : 'Document details and expiry dates stay in your browser. The browser’s local database is unencrypted.'}</p></div></article>
+        <article><Calendar size={25} aria-hidden="true" /><div><h3>{fa ? 'یادآوری در تقویم' : 'Calendar reminders'}</h3><p>{fa ? 'برای دریافت هشدار بیرون از برنامه، فایل ‎.ics را در برنامه تقویم خود وارد کنید.' : 'Import the .ics export into your calendar app to receive alerts outside the archive.'}</p></div></article>
+        <article><Lock size={25} aria-hidden="true" /><div><h3>{fa ? 'پشتیبان رمزنگاری‌شده' : 'Encrypted backups'}</h3><p>{fa ? 'فایل پشتیبان را می‌توانید با گذرواژه و رمزنگاری AES-GCM در مرورگر بسازید.' : 'Generate a passphrase-protected AES-GCM backup directly in your browser.'}</p></div></article>
+        <div className="mb-archive-links">
+          <button className="btn primary" type="button" onClick={() => { if (!documents.length) loadDemoData(); onOpenApp('dashboard'); }}>
+            {fa ? 'باز کردن گاوصندوق نمونه' : 'Open the sample archive'}
+          </button>
+          <a href="https://github.com/mrzroot/madarekban">{fa ? 'کد و مستندات در گیت‌هاب' : 'Source and documentation on GitHub'}</a>
         </div>
-        <div className="grid-3" style={{ alignItems: 'end' }}>
-          <div className="field">
-            <label>{lang === 'fa' ? 'تاریخ سررسید آزمایشی' : 'Test Expiry Date'}</label>
-            <input className="input" type="date" value={sampleDate} onChange={(e) => setSampleDate(e.target.value)} />
-          </div>
-          <div className="card" style={{ padding: '10px 14px', background: 'var(--bg)' }}>
-            <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{lang === 'fa' ? 'تاریخ شمسی' : 'Jalali Date'}</div>
-            <strong>{formatJalaliDate(sampleDate, lang, true)}</strong>
-          </div>
-          <div className="card" style={{ padding: '10px 14px', background: 'var(--bg)' }}>
-            <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{lang === 'fa' ? 'روز باقی‌مانده' : 'Days Remaining'}</div>
-            <strong>{formatNum(left, lang)}</strong>
-          </div>
-        </div>
-      </section>
-
-      <section className="grid-3">
-        <article className="card">
-          <ShieldAlert size={22} color="var(--crimson)" />
-          <h3 style={{ margin: '10px 0 6px' }}>{lang === 'fa' ? 'رادار سه حلقه سررسید' : 'Three-Tier Urgency Radar'}</h3>
-          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
-            {lang === 'fa' ? 'تفکیک خودکار مدارک منقضی‌شده، بحرانی (زیر ۷ روز)، نزدیک سررسید و معتبر.' : 'Automatically separates expired, <=7d critical, warning, and valid items.'}
-          </p>
-        </article>
-        <article className="card">
-          <Lock size={22} color="var(--teal)" />
-          <h3 style={{ margin: '10px 0 6px' }}>{lang === 'fa' ? 'رمزنگاری واقعی AES-GCM-256' : 'Real AES-GCM-256 Backups'}</h3>
-          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
-            {lang === 'fa' ? 'بکاپ خود را با گذرواژه و PBKDF2-SHA256 در مرورگر رمزنگاری و با امنیت کامل نگهداری کنید.' : 'Protect exported backups with client-side PBKDF2 + AES-GCM passphrase encryption.'}
-          </p>
-        </article>
-        <article className="card">
-          <Calendar size={22} color="var(--amber)" />
-          <h3 style={{ margin: '10px 0 6px' }}>{lang === 'fa' ? 'خروجی مستقیم تقویم (.ics)' : 'RFC 5545 .ics Calendar Export'}</h3>
-          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
-            {lang === 'fa' ? 'همه سررسیدها و آلارم‌ها را با یک کلیک وارد Google Calendar یا Apple Calendar کنید.' : 'Import all expiration reminders and alarms into any desktop or mobile calendar app.'}
-          </p>
-        </article>
       </section>
     </main>
   );

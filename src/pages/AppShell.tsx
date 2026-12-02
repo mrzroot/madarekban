@@ -23,17 +23,17 @@ export function AppShell({ tab, onNavigate }: Props) {
 
   return (
     <div className="app-layout">
-      <aside className="sidebar">
+      <nav className="sidebar" aria-label={lang === 'fa' ? 'بخش‌های برنامه' : 'App sections'}>
         {items.map((it) => {
           const Icon = it.icon;
           return (
-            <button key={it.id} className={`nav-item ${tab === it.id ? 'active' : ''}`} onClick={() => onNavigate(it.id)}>
+            <button key={it.id} className={`nav-item ${tab === it.id ? 'active' : ''}`} aria-current={tab === it.id ? 'page' : undefined} onClick={() => onNavigate(it.id)}>
               <Icon size={17} />
               <span>{it.label}</span>
             </button>
           );
         })}
-      </aside>
+      </nav>
       <main className="app-main">
         {isDemoData && (
           <div className="demo-bar">

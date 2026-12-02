@@ -25,6 +25,8 @@ describe('madarekban AES-GCM encryption and .ics export', () => {
     expect(dec).toBe(sample);
 
     await expect(decryptVaultPayload(env, 'wrong-pass')).rejects.toThrow('WRONG_PASSPHRASE');
+    const unsupported = JSON.stringify({ ...JSON.parse(env), iterations: Number.MAX_SAFE_INTEGER });
+    await expect(decryptVaultPayload(unsupported, 'my-strong-pass')).rejects.toThrow('INVALID_ENVELOPE');
   });
 
   it('generates valid RFC 5545 .ics calendar events with VALARM', () => {
@@ -74,6 +76,9 @@ describe('useVaultStore CRUD and backup restore', () => {
     expect(useVaultStore.getState().documents[0].docNumber).toBe('P999');
 
     const backup = useVaultStore.getState().exportBackupJson();
+    const corrupt = JSON.stringify({ ...JSON.parse(backup), documents: [null] });
+    expect(() => useVaultStore.getState().importBackupJson(corrupt)).toThrow('INVALID_SCHEMA');
+    expect(useVaultStore.getState().documents[0].id).toBe(doc.id);
     useVaultStore.getState().clearAllData();
     expect(useVaultStore.getState().documents).toHaveLength(0);
 

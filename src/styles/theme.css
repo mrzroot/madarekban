@@ -1,3 +1,12 @@
+/* Vazirmatn by Saber Rastikerdar, SIL Open Font License 1.1. */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   --bg: #f1f3f2;
   --bg2: #e4e8e6;
@@ -5,8 +14,9 @@
   --line: #cdd5d1;
   --ink: #0f2e2b;
   --muted: #526663;
-  --teal: #0d7a5f;
-  --amber: #b45309;
+  --teal: #086d54;
+  --primary-ink: #fff;
+  --amber: #9d4808;
   --crimson: #be123c;
   --sans: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -21,6 +31,7 @@
     --ink: #e8f3f1;
     --muted: #8ea9a4;
     --teal: #14b8a6;
+    --primary-ink: #061612;
     --amber: #f59e0b;
     --crimson: #fb7185;
   }
@@ -34,6 +45,7 @@
   --ink: #e8f3f1;
   --muted: #8ea9a4;
   --teal: #14b8a6;
+  --primary-ink: #061612;
   --amber: #f59e0b;
   --crimson: #fb7185;
 }
@@ -51,8 +63,8 @@ button, input, select, textarea { font-family: inherit; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
 .btn:hover { border-color: var(--teal); }
-.btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
-.btn.amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: var(--primary-ink); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: var(--primary-ink); }
 .btn.danger { border-color: color-mix(in srgb, var(--crimson) 55%, transparent); color: var(--crimson); }
 .btn.sm { padding: 5px 10px; font-size: 12px; }
 
@@ -91,3 +103,9 @@ tr:last-child td { border-bottom: none; }
 
 .error-box { padding: 10px 13px; border-radius: 8px; background: color-mix(in srgb, var(--crimson) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--crimson) 45%, transparent); color: var(--crimson); font-size: 13px; font-weight: 700; }
 .demo-bar { padding: 10px 14px; margin-bottom: 16px; border-radius: 8px; background: color-mix(in srgb, var(--amber) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] { color-scheme: dark; } }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }

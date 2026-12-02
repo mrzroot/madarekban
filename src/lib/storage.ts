@@ -1,4 +1,4 @@
-import type { MadarekbanBackup } from '../types';
+import type { DocCategory, MadarekbanBackup, VaultDocument } from '../types';
 
 const DB_NAME = 'madarekban-db';
 const STORE_NAME = 'kv';
@@ -67,6 +67,21 @@ export async function saveVaultState<T>(value: T): Promise<void> {
   }
 }
 
+const categories = new Set<DocCategory>(['vehicle', 'insurance', 'identity', 'warranty', 'contract', 'subscription']);
+const documentTextFields = [
+  'id', 'title', 'docNumber', 'issuer', 'issueDateISO', 'expiryDateISO',
+  'notes', 'attachmentName', 'createdAt', 'updatedAt',
+] as const;
+
+function isVaultDocument(value: unknown): value is VaultDocument {
+  if (!value || typeof value !== 'object') return false;
+  const document = value as VaultDocument;
+  return documentTextFields.every(field => typeof document[field] === 'string')
+    && categories.has(document.category)
+    && Number.isFinite(document.reminderDays)
+    && Number.isFinite(document.costRial);
+}
+
 export function parseBackupJson(raw: string): MadarekbanBackup {
   let parsed: unknown;
   try {
@@ -74,8 +89,10 @@ export function parseBackupJson(raw: string): MadarekbanBackup {
   } catch {
     throw new Error('INVALID_JSON');
   }
-  const obj = parsed as Partial<MadarekbanBackup>;
-  if (!obj || obj.app !== 'madarekban' || !Array.isArray(obj.documents)) {
+  const obj = parsed as Partial<MadarekbanBackup> | null;
+  if (!obj || obj.app !== 'madarekban' || obj.version !== 1 || !Array.isArray(obj.documents)
+    || !obj.documents.every(isVaultDocument)
+    || new Set(obj.documents.map(document => document.id)).size !== obj.documents.length) {
     throw new Error('INVALID_SCHEMA');
   }
   return obj as MadarekbanBackup;
