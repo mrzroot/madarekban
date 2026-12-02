@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Calendar, Lock, ShieldCheck } from 'lucide-react';
+import { VaultRadarCanvas } from '../components/VaultRadarCanvas';
 import { URGENCY_LABELS } from '../lib/i18n';
 import { daysUntil, formatJalaliDate, formatNum, getUrgency } from '../lib/jalali';
 import { useVaultStore } from '../store/useVaultStore';
@@ -26,6 +27,8 @@ export function LandingPage({ onOpenApp }: Props) {
   const { lang, documents, loadDemoData } = useVaultStore();
   const [sampleDate, setSampleDate] = useState(() => dateInDays(18));
   const [reminderDays, setReminderDays] = useState(30);
+  const heroHostRef = useRef<HTMLElement | null>(null);
+  const dialRef = useRef<HTMLElement | null>(null);
   const fa = lang === 'fa';
   const Arrow = fa ? ArrowLeft : ArrowRight;
   const remaining = sampleDate ? daysUntil(sampleDate) : null;
@@ -34,21 +37,26 @@ export function LandingPage({ onOpenApp }: Props) {
 
   return (
     <main className="mb-archive mb-wrap">
-      <section className="mb-archive-top" aria-labelledby="archive-title">
-        <div className="mb-archive-copy">
-          <p className="mb-archive-kicker">{fa ? 'بایگانی شخصی اسناد' : 'The personal document archive'}</p>
-          <h1 id="archive-title">{fa ? 'سررسیدها، قبل از آنکه غافلگیرتان کنند.' : 'See the deadline before it becomes urgent.'}</h1>
-          <p>{fa
-            ? 'تاریخ انقضای بیمه‌نامه، گذرنامه، گارانتی و قرارداد را یک‌جا ببینید. یادآورها را به تقویم خود ببرید و از بایگانی نسخه پشتیبان بگیرید.'
-            : 'Keep insurance, IDs, warranties and contracts together. Review approaching expiries, export reminders to your calendar and back up your archive.'}</p>
-          <div className="mb-archive-links">
-            <button className="btn primary" type="button" onClick={() => onOpenApp('dashboard')}>
-              {fa ? 'باز کردن بایگانی' : 'Open the archive'} <Arrow aria-hidden="true" size={18} />
-            </button>
-            <a href="#deadline-preview">{fa ? 'دیدن نمونهٔ سررسید' : 'Explore the expiry dial'}</a>
+      <section className="mb-archive-stage" ref={heroHostRef} aria-labelledby="archive-title">
+        <VaultRadarCanvas hostRef={heroHostRef} targetRef={dialRef} />
+        <div className="mb-archive-top">
+          <div className="mb-archive-copy">
+            <p className="mb-archive-kicker">{fa ? 'بایگانی شخصی اسناد' : 'The personal document archive'}</p>
+            <h1 id="archive-title">{fa ? 'سررسیدها، قبل از آنکه غافلگیرتان کنند.' : 'See the deadline before it becomes urgent.'}</h1>
+            <p>{fa
+              ? 'تاریخ انقضای بیمه‌نامه، گذرنامه، گارانتی و قرارداد را یک‌جا ببینید. یادآورها را به تقویم خود ببرید و از بایگانی نسخه پشتیبان بگیرید.'
+              : 'Keep insurance, IDs, warranties and contracts together. Review approaching expiries, export reminders to your calendar and back up your archive.'}</p>
+            <div className="mb-archive-links">
+              <button className="btn primary" type="button" onClick={() => onOpenApp('dashboard')}>
+                {fa ? 'باز کردن بایگانی' : 'Open the archive'} <Arrow aria-hidden="true" size={18} />
+              </button>
+              <a href="#deadline-preview">{fa ? 'دیدن نمونهٔ سررسید' : 'Explore the expiry dial'}</a>
+            </div>
+            <p style={{ marginTop: 12, fontSize: '0.84rem', color: 'var(--muted)' }}>
+              {fa ? 'برای ارسال موج رادار سررسید و قفل‌کردن نشانگرها روی پس‌زمینه کلیک کنید.' : 'Click anywhere in the backdrop to send a Jalali expiry radar ping.'}
+            </p>
           </div>
-        </div>
-        <section className="mb-expiry" id="deadline-preview" aria-labelledby="expiry-title">
+          <section className="mb-expiry" ref={dialRef} id="deadline-preview" aria-labelledby="expiry-title">
           <div className="mb-expiry-heading">
             <h2 id="expiry-title">{fa ? 'صفحهٔ سررسید' : 'Expiry dial'}</h2>
             <p>{fa ? 'نمونه با همان تقویم و موتور اولویت‌بندی بایگانی' : 'A sample using the archive’s calendar and urgency rules'}</p>
@@ -86,6 +94,7 @@ export function LandingPage({ onOpenApp }: Props) {
             <strong>{sampleDate ? formatJalaliDate(sampleDate, lang, true) : '—'}</strong>
           </p>
         </section>
+        </div>
       </section>
 
       <section className="mb-archive-scenarios" aria-labelledby="archive-scenarios-title">

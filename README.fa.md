@@ -1,9 +1,17 @@
+<p align="center"><img src=".github/assets/banner.svg" alt="مدارک‌بان (MadarekBan) — گاوصندوق آفلاین اسناد و سررسیدها" width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="مجوز MIT" src="https://img.shields.io/github/license/mrzroot/madarekban?style=flat-square"></a>
+  <img alt="TypeScript و React" src="https://img.shields.io/badge/TypeScript-React%20%2B%20IndexedDB-086d54?style=flat-square">
+  <img alt="بکاپ رمزنگاری‌شده AES-GCM" src="https://img.shields.io/badge/crypto-AES--GCM--256%20%2B%20.ics-9d4808?style=flat-square">
+  <a href="https://github.com/mrzroot/madarekban/commits"><img alt="آخرین کمیت" src="https://img.shields.io/github/last-commit/mrzroot/madarekban?style=flat-square"></a>
+</p>
+
+<p align="center"><a href="https://mrzroot.github.io/madarekban/?lang=fa">سایت و گاوصندوق اسناد</a> · <a href="README.md">English README</a> · <a href="LICENSE">مجوز MIT</a></p>
+
 # مدارک‌بان (`MadarekBan`)
 
-[بایگانی اسناد را باز کنید](https://mrzroot.github.io/madarekban/?lang=fa)
-
-**گاوصندوق آفلاین مدیریت بیمه‌نامه‌ها، مدارک خودرو، گارانتی، گذرنامه و سررسید قراردادها.**  
-[English README](./README.md)
+**گاوصندوق آفلاین مدیریت بیمه‌نامه‌ها، مدارک خودرو، گارانتی، گذرنامه و سررسید قراردادها.**
 
 ## امکانات کلیدی
 - **صفحهٔ تعاملی سررسید:** دسته‌بندی خودکار مدارک منقضی‌شده، بحرانی (زیر ۷ روز)، نزدیک سررسید و معتبر.

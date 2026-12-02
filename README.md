@@ -1,9 +1,17 @@
+<p align="center"><img src=".github/assets/banner.svg" alt="MadarekBan — Offline-first Personal Document &amp; Expiry Vault" width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/github/license/mrzroot/madarekban?style=flat-square"></a>
+  <img alt="TypeScript &amp; React" src="https://img.shields.io/badge/TypeScript-React%20%2B%20IndexedDB-086d54?style=flat-square">
+  <img alt="AES-GCM Encrypted Backup" src="https://img.shields.io/badge/crypto-AES--GCM--256%20%2B%20.ics-9d4808?style=flat-square">
+  <a href="https://github.com/mrzroot/madarekban/commits"><img alt="Last commit" src="https://img.shields.io/github/last-commit/mrzroot/madarekban?style=flat-square"></a>
+</p>
+
+<p align="center"><a href="https://mrzroot.github.io/madarekban/?lang=en">Website &amp; Vault</a> · <a href="https://mrzroot.github.io/madarekban/?lang=fa">سایت فارسی</a> · <a href="README.fa.md">فارسی</a> · <a href="LICENSE">License</a></p>
+
 # MadarekBan (مدارک‌بان)
 
-[Open the document archive](https://mrzroot.github.io/madarekban/?lang=en)
-
-**Offline-first Iranian Personal Document, Vehicle, Insurance, Warranty & Expiration Vault.**  
-[نسخه فارسی README.fa.md](./README.fa.md)
+**Offline-first Iranian Personal Document, Vehicle, Insurance, Warranty & Expiration Vault.**
 
 ## Features
 - **Interactive expiry dial** with Jalali conversions, real urgency rules and adjustable reminder windows.
