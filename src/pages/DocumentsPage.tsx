@@ -128,7 +128,7 @@ export function DocumentsPage() {
               const urg = getUrgency(left, d.reminderDays);
               return (
                 <tr key={d.id}>
-                  <td style={{ fontWeight: 700 }}>{d.title}</td>
+                  <td dir="auto" style={{ fontWeight: 700 }}>{d.title}</td>
                   <td><div style={{ fontFamily: 'var(--mono)', fontSize: 12 }}>{d.docNumber || '-'}</div><div style={{ fontSize: 12, color: 'var(--muted)' }}>{d.issuer}</div></td>
                   <td>{formatJalaliDate(d.expiryDateISO, lang)} ({formatNum(left, lang)}d)</td>
                   <td><span className={`badge ${urg}`}>{URGENCY_LABELS[urg][lang]}</span></td>

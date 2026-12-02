@@ -68,7 +68,7 @@ export function VaultDashboardPage({ onNavigate }: Props) {
             <tbody>
               {enriched.map(({ doc, left, urgency }) => (
                 <tr key={doc.id}>
-                  <td style={{ fontWeight: 700 }}>{doc.title}</td>
+                  <td dir="auto" style={{ fontWeight: 700 }}>{doc.title}</td>
                   <td>{CATEGORY_LABELS[doc.category][lang]}</td>
                   <td>{formatJalaliDate(doc.expiryDateISO, lang)}</td>
                   <td style={{ fontFamily: 'var(--mono)' }}>{formatNum(left, lang)}</td>

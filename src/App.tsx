@@ -16,7 +16,12 @@ export function App() {
   const { hydrated, hydrate, lang, theme, setLang, setTheme } = useVaultStore();
   const [route, setRoute] = useState(parseHash);
 
-  useEffect(() => { void hydrate(); }, [hydrate]);
+  useEffect(() => {
+    void hydrate().then(() => {
+      const q = new URLSearchParams(window.location.search).get('lang');
+      if (q === 'fa' || q === 'en') setLang(q);
+    });
+  }, [hydrate, setLang]);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr'; }, [lang]);
   useEffect(() => { document.documentElement.setAttribute('data-theme', theme); }, [theme]);
   useEffect(() => {
