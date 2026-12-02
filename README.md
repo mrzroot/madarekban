@@ -1,10 +1,12 @@
 # MadarekBan (مدارک‌بان)
 
+[Open the document archive](https://mrzroot.github.io/madarekban/?lang=en)
+
 **Offline-first Iranian Personal Document, Vehicle, Insurance, Warranty & Expiration Vault.**  
 [نسخه فارسی README.fa.md](./README.fa.md)
 
 ## Features
-- **Chronometric 3D Vault Hero** (Three.js concentric expiration rings) + live Jalali Expiration Horizon preview.
+- **Interactive expiry dial** with Jalali conversions, real urgency rules and adjustable reminder windows.
 - **Categories & Urgency Radar**: Vehicle inspections, insurance policies, IDs, warranties, contracts, and subscriptions sorted into Expired / Critical (≤7d) / Due Soon / Valid tiers.
 - **Native Persian (RTL) & English (LTR)** with Jalali (Shamsi) calendar dates and Vazirmatn font.
 - **RFC 5545 `.ics` Calendar Export** with per-document `VALARM` reminder triggers.

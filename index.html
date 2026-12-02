@@ -1,13 +1,32 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="auto">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>مدارک‌بان · MadarekBan — گاوصندوق آفلاین اسناد و سررسیدها</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2e2b'/%3E%3Cpath d='M16 5l9 4v7c0 5.5-3.8 9.8-9 11-5.2-1.2-9-5.5-9-11V9l9-4z' fill='%2314b8a6'/%3E%3Ccircle cx='16' cy='15' r='3' fill='%230f2e2b'/%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <meta name="description" content="Track Jalali document expiries, export calendar reminders and save encrypted backups." />
+    <link rel="canonical" href="https://mrzroot.github.io/madarekban/" />
+    <link rel="alternate" hreflang="fa" href="https://mrzroot.github.io/madarekban/?lang=fa" />
+    <link rel="alternate" hreflang="en" href="https://mrzroot.github.io/madarekban/?lang=en" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MadarekBan — Personal document archive" />
+    <meta property="og:description" content="Track Jalali document expiries, export calendar reminders and save encrypted backups." />
+    <meta property="og:url" content="https://mrzroot.github.io/madarekban/" />
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var theme = localStorage.getItem('mrz-theme');
+          if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+          var requested = new URLSearchParams(location.search).get('lang');
+          var lang = requested === 'fa' || requested === 'en' ? requested : localStorage.getItem('mrz-lang');
+          if (lang !== 'fa' && lang !== 'en') lang = navigator.language.toLowerCase().startsWith('fa') ? 'fa' : 'en';
+          root.lang = lang;
+          root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+        } catch {}
+      }());
+    </script>
   </head>
   <body>
     <div id="root"></div>

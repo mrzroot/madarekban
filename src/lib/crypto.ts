@@ -70,13 +70,15 @@ export async function decryptVaultPayload(envelopeJson: string, passphrase: stri
     throw new Error('INVALID_ENVELOPE');
   }
   const env = parsed as Partial<EncryptedEnvelope>;
-  if (env.app !== 'madarekban-encrypted' || !env.saltB64 || !env.ivB64 || !env.ciphertextB64) {
+  const iterations = env?.iterations ?? ITERATIONS;
+  if (!env || env.app !== 'madarekban-encrypted' || !env.saltB64 || !env.ivB64 || !env.ciphertextB64
+    || !Number.isSafeInteger(iterations) || iterations < 1 || iterations > 1_000_000) {
     throw new Error('INVALID_ENVELOPE');
   }
   const salt = fromB64(env.saltB64);
   const iv = fromB64(env.ivB64);
   const cipher = fromB64(env.ciphertextB64);
-  const key = await deriveAesKey(passphrase, salt, env.iterations ?? ITERATIONS);
+  const key = await deriveAesKey(passphrase, salt, iterations);
   try {
     const plainBuf = await globalThis.crypto.subtle.decrypt(
       { name: 'AES-GCM', iv: iv as BufferSource },

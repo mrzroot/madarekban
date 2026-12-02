@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { readLanguage, readTheme, saveLanguage, saveTheme } from '../lib/preferences';
 import { getDemoDocuments } from '../lib/demoData';
 import { todayISO } from '../lib/jalali';
 import { loadVaultState, parseBackupJson, saveVaultState } from '../lib/storage';
@@ -47,15 +48,17 @@ export const useVaultStore = create<VaultState>((set, get) => ({
 
   hydrate: async () => {
     const saved = await loadVaultState<PersistedVault>();
-    set(saved ? { ...saved, hydrated: true } : { hydrated: true });
+    set({ ...saved, lang: readLanguage(saved?.lang), theme: readTheme(saved?.theme), hydrated: true });
   },
 
   setLang: (lang) => {
+    saveLanguage(lang);
     set({ lang });
     persist(get());
   },
 
   setTheme: (theme) => {
+    saveTheme(theme);
     set({ theme });
     persist(get());
   },
