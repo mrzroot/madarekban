@@ -40,11 +40,29 @@ describe('madarekban AES-GCM encryption and .ics export', () => {
         },
       ],
       'en',
+      new Date('2026-12-01T04:05:06.789Z'),
     );
     expect(ics).toContain('BEGIN:VCALENDAR');
     expect(ics).toContain('DTSTART;VALUE=DATE:20261215');
     expect(ics).toContain('TRIGGER:-P14D');
-    expect(ics).toContain('END:VCALENDAR');
+    expect(ics).toContain('DTSTAMP:20261201T040506Z');
+    expect(ics).not.toContain('DTEND');
+    expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
+  });
+
+  it('folds long Persian lines by UTF-8 byte length and preserves multiline text', () => {
+    const title = 'گواهی تمدید مدرک '.repeat(12) + '📆';
+    const ics = generateIcsCalendar([{
+      id: 'testing', title, category: 'identity', docNumber: '', issuer: '',
+      issueDateISO: '', expiryDateISO: '2026-12-15', reminderDays: 2, costRial: 0,
+      notes: 'خط اول\r\nخط دوم\rخط سوم', attachmentName: '', createdAt: '', updatedAt: '',
+    }], 'fa');
+    const encoder = new TextEncoder();
+    expect(ics.split('\r\n').every(line => encoder.encode(line).length <= 75)).toBe(true);
+    const unfolded = ics.replace(/\r\n /g, '');
+    expect(unfolded).toContain('SUMMARY:سررسید: ' + title);
+    expect(unfolded).toContain('DESCRIPTION:خط اول\\nخط دوم\\nخط سوم');
+    expect(unfolded).not.toContain('�');
   });
 });
 

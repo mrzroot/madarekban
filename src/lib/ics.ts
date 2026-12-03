@@ -2,14 +2,32 @@ import type { Lang, VaultDocument } from '../types';
 import { formatJalaliDate } from './jalali';
 
 function escapeIcsText(text: string): string {
-  return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
 }
 
 function toIcsDate(iso: string): string {
   return iso.slice(0, 10).replace(/-/g, '');
 }
 
-export function generateIcsCalendar(documents: VaultDocument[], lang: Lang): string {
+// Continuation lines start with one space, which counts toward 75 UTF-8 bytes.
+function foldIcsLine(line: string): string {
+  const encoder = new TextEncoder();
+  let folded = '';
+  let width = 0;
+  for (const char of line) {
+    const bytes = encoder.encode(char).length;
+    if (width + bytes > 75) {
+      folded += '\r\n ';
+      width = 1;
+    }
+    folded += char;
+    width += bytes;
+  }
+  return folded;
+}
+
+export function generateIcsCalendar(documents: VaultDocument[], lang: Lang, exportedAt = new Date()): string {
+  const stamp = exportedAt.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -35,9 +53,9 @@ export function generateIcsCalendar(documents: VaultDocument[], lang: Lang): str
 
     lines.push(
       'BEGIN:VEVENT',
-      `UID:madarekban-${doc.id}@local`,
+      `UID:madarekban-${escapeIcsText(doc.id)}@local`,
+      `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${dt}`,
-      `DTEND;VALUE=DATE:${dt}`,
       `SUMMARY:${escapeIcsText(summary)}`,
       `DESCRIPTION:${escapeIcsText(desc || doc.title)}`,
       'BEGIN:VALARM',
@@ -50,5 +68,5 @@ export function generateIcsCalendar(documents: VaultDocument[], lang: Lang): str
   }
 
   lines.push('END:VCALENDAR');
-  return lines.join('\r\n');
+  return lines.map(foldIcsLine).join('\r\n') + '\r\n';
 }
