@@ -119,7 +119,7 @@ export function LandingPage({ onOpenApp }: Props) {
       <section className="mb-archive-method" aria-labelledby="archive-method-title">
         <h2 id="archive-method-title">{fa ? 'از ثبت سند تا یادآوری' : 'From document to reminder'}</h2>
         <article><ShieldCheck size={25} aria-hidden="true" /><div><h3>{fa ? 'ثبت محلی' : 'Local records'}</h3><p>{fa ? 'شماره و سررسید سند در مرورگر ذخیره می‌شود. فضای ذخیره‌سازی مرورگر رمزنگاری‌شده نیست.' : 'Document details and expiry dates stay in your browser. The browser’s local database is unencrypted.'}</p></div></article>
-        <article><Calendar size={25} aria-hidden="true" /><div><h3>{fa ? 'یادآوری در تقویم' : 'Calendar reminders'}</h3><p>{fa ? 'برای دریافت هشدار بیرون از برنامه، فایل ‎.ics را در برنامه تقویم خود وارد کنید.' : 'Import the .ics export into your calendar app to receive alerts outside the archive.'}</p></div></article>
+        <article><Calendar size={25} aria-hidden="true" /><div><h3>{fa ? 'یادآوری در تقویم' : 'Calendar reminders'}</h3><p>{fa ? 'فایل ‎.ics را در تقویم دلخواه وارد کنید. نمایش هشدار به برنامهٔ تقویم بستگی دارد.' : 'Import your .ics file into a compatible calendar. Imported alarms depend on the calendar app.'}</p></div></article>
         <article><Lock size={25} aria-hidden="true" /><div><h3>{fa ? 'پشتیبان رمزنگاری‌شده' : 'Encrypted backups'}</h3><p>{fa ? 'فایل پشتیبان را می‌توانید با گذرواژه و رمزنگاری AES-GCM در مرورگر بسازید.' : 'Generate a passphrase-protected AES-GCM backup directly in your browser.'}</p></div></article>
         <div className="mb-archive-links">
           <button className="btn primary" type="button" onClick={() => { if (!documents.length) loadDemoData(); onOpenApp('dashboard'); }}>

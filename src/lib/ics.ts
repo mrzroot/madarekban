@@ -1,12 +1,26 @@
 import type { Lang, VaultDocument } from '../types';
-import { formatJalaliDate } from './jalali';
+import { daysUntil, todayISO } from './jalali';
 
 function escapeIcsText(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
 }
 
-function toIcsDate(iso: string): string {
-  return iso.slice(0, 10).replace(/-/g, '');
+function calendarDate(value: string): string | undefined {
+  if (!/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(value)) return;
+  const date = value.slice(0, 10);
+  const utc = new Date(date + 'T00:00:00Z');
+  if (Number.isFinite(utc.valueOf()) && utc.toISOString().slice(0, 10) === date) return date;
+}
+
+export function selectCalendarReminders(
+  documents: readonly VaultDocument[], horizon: number, includeOverdue = false, today = todayISO(),
+): Array<{ doc: VaultDocument; left: number }> {
+  return documents.flatMap(doc => {
+    const date = calendarDate(doc.expiryDateISO);
+    if (!date) return [];
+    const left = daysUntil(date, today);
+    return left <= horizon && (left >= 0 || includeOverdue) ? [{ doc, left }] : [];
+  }).sort((a, b) => a.left - b.left);
 }
 
 // Continuation lines start with one space, which counts toward 75 UTF-8 bytes.
@@ -26,7 +40,9 @@ function foldIcsLine(line: string): string {
   return folded;
 }
 
-export function generateIcsCalendar(documents: VaultDocument[], lang: Lang, exportedAt = new Date()): string {
+export function generateIcsCalendar(
+  documents: readonly VaultDocument[], lang: Lang, exportedAt = new Date(), includeTitles = false,
+): string {
   const stamp = exportedAt.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const lines: string[] = [
     'BEGIN:VCALENDAR',
@@ -36,20 +52,11 @@ export function generateIcsCalendar(documents: VaultDocument[], lang: Lang, expo
   ];
 
   for (const doc of documents) {
-    if (!/^\d{4}-\d{2}-\d{2}/.test(doc.expiryDateISO)) continue;
-    const dt = toIcsDate(doc.expiryDateISO);
-    const jalali = formatJalaliDate(doc.expiryDateISO, lang, true);
-    const summary =
-      lang === 'fa'
-        ? `سررسید: ${doc.title} (${jalali})`
-        : `Expiry: ${doc.title} (${jalali})`;
-    const desc = [
-      doc.issuer ? `${lang === 'fa' ? 'صادرکننده' : 'Issuer'}: ${doc.issuer}` : '',
-      doc.docNumber ? `${lang === 'fa' ? 'شماره' : 'Number'}: ${doc.docNumber}` : '',
-      doc.notes,
-    ]
-      .filter(Boolean)
-      .join(' | ');
+    const date = calendarDate(doc.expiryDateISO);
+    if (!date) continue;
+    const dt = date.replace(/-/g, '');
+    const label = lang === 'fa' ? 'سررسید مدرک' : 'Document expiry';
+    const summary = includeTitles ? label + ': ' + doc.title : label;
 
     lines.push(
       'BEGIN:VEVENT',
@@ -57,7 +64,6 @@ export function generateIcsCalendar(documents: VaultDocument[], lang: Lang, expo
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${dt}`,
       `SUMMARY:${escapeIcsText(summary)}`,
-      `DESCRIPTION:${escapeIcsText(desc || doc.title)}`,
       'BEGIN:VALARM',
       `TRIGGER:-P${Math.max(1, doc.reminderDays)}D`,
       'ACTION:DISPLAY',

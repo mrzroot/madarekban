@@ -51,17 +51,17 @@ describe('madarekban AES-GCM encryption and .ics export', () => {
   });
 
   it('folds long Persian lines by UTF-8 byte length and preserves multiline text', () => {
-    const title = 'گواهی تمدید مدرک '.repeat(12) + '📆';
+    const title = 'گواهی تمدید مدرک '.repeat(12) + '📆\r\nخط دوم\rخط سوم';
     const ics = generateIcsCalendar([{
       id: 'testing', title, category: 'identity', docNumber: '', issuer: '',
       issueDateISO: '', expiryDateISO: '2026-12-15', reminderDays: 2, costRial: 0,
       notes: 'خط اول\r\nخط دوم\rخط سوم', attachmentName: '', createdAt: '', updatedAt: '',
-    }], 'fa');
+    }], 'fa', new Date('2026-12-01T04:05:06Z'), true);
     const encoder = new TextEncoder();
     expect(ics.split('\r\n').every(line => encoder.encode(line).length <= 75)).toBe(true);
     const unfolded = ics.replace(/\r\n /g, '');
-    expect(unfolded).toContain('SUMMARY:سررسید: ' + title);
-    expect(unfolded).toContain('DESCRIPTION:خط اول\\nخط دوم\\nخط سوم');
+    expect(unfolded).toContain('SUMMARY:سررسید مدرک: ' + title.replace(/\r\n|\r/g, '\\n'));
+    expect(unfolded).not.toContain('خط اول');
     expect(unfolded).not.toContain('�');
   });
 });
